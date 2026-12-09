@@ -1,0 +1,447 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#0b0e14" />
+  <meta name="description" content="在浏览器本地把动态内容排版成 QQ 深色详情页长图，可导出高清 PNG，不上传任何数据。" />
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%2312b7f5'/%3E%3Cpath d='M15 22c0-4 3-7 7-7h20c4 0 7 3 7 7v14c0 4-3 7-7 7H29l-8 6c-1 .8-2 0-2-1v-6c-2-1-4-3-4-6V22Z' fill='white'/%3E%3Ccircle cx='26' cy='29' r='2.5' fill='%2312b7f5'/%3E%3Ccircle cx='33' cy='29' r='2.5' fill='%2312b7f5'/%3E%3Ccircle cx='40' cy='29' r='2.5' fill='%2312b7f5'/%3E%3C/svg%3E" />
+  <title>QQ 动态详情图生成器</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <svg class="svg-sprite" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+    <symbol id="i-sparkles" viewBox="0 0 24 24">
+      <path d="M12 3.5l1.55 4.45L18 9.5l-4.45 1.55L12 15.5l-1.55-4.45L6 9.5l4.45-1.55L12 3.5Z" />
+      <path d="M18.5 15.5l.7 2 2 .7-2 .7-.7 2-.7-2-2-.7 2-.7.7-2Z" />
+      <path d="M5.2 16.2l.55 1.55 1.55.55-1.55.55-.55 1.55-.55-1.55-1.55-.55 1.55-.55.55-1.55Z" />
+    </symbol>
+    <symbol id="i-trash" viewBox="0 0 24 24">
+      <path d="M4 7h16M9 7V5.4c0-.8.6-1.4 1.4-1.4h3.2c.8 0 1.4.6 1.4 1.4V7M6.3 7l.8 12.1c.1.8.7 1.4 1.5 1.4h6.8c.8 0 1.4-.6 1.5-1.4L17.7 7M10 11v5.5M14 11v5.5" />
+    </symbol>
+    <symbol id="i-camera" viewBox="0 0 24 24">
+      <path d="M4.5 8.5h3l1.3-2h6.4l1.3 2h3a1.5 1.5 0 0 1 1.5 1.5v7a1.5 1.5 0 0 1-1.5 1.5h-15A1.5 1.5 0 0 1 3 17v-7a1.5 1.5 0 0 1 1.5-1.5Z" />
+      <circle cx="12" cy="13" r="3.2" />
+    </symbol>
+    <symbol id="i-clock" viewBox="0 0 24 24">
+      <circle cx="12" cy="12" r="8.3" />
+      <path d="M12 7.6v4.8l3.2 1.9" />
+    </symbol>
+    <symbol id="i-image" viewBox="0 0 24 24">
+      <rect x="3.2" y="4.2" width="17.6" height="15.6" rx="3" />
+      <circle cx="8.5" cy="9.2" r="1.4" />
+      <path d="M4.2 17.2l4.9-4.5a1.7 1.7 0 0 1 2.3 0l2.2 2.1 1.5-1.4a1.7 1.7 0 0 1 2.3 0l2.5 2.3" />
+    </symbol>
+    <symbol id="i-plus" viewBox="0 0 24 24">
+      <path d="M12 5v14M5 12h14" />
+    </symbol>
+    <symbol id="i-chevron-left" viewBox="0 0 24 24">
+      <path d="M14.5 6l-6 6 6 6" />
+    </symbol>
+    <symbol id="i-chevron-right" viewBox="0 0 24 24">
+      <path d="M9.5 6l6 6-6 6" />
+    </symbol>
+    <symbol id="i-grip" viewBox="0 0 24 24">
+      <circle cx="8.5" cy="7" r="1" fill="currentColor" stroke="none" />
+      <circle cx="15.5" cy="7" r="1" fill="currentColor" stroke="none" />
+      <circle cx="8.5" cy="12" r="1" fill="currentColor" stroke="none" />
+      <circle cx="15.5" cy="12" r="1" fill="currentColor" stroke="none" />
+      <circle cx="8.5" cy="17" r="1" fill="currentColor" stroke="none" />
+      <circle cx="15.5" cy="17" r="1" fill="currentColor" stroke="none" />
+    </symbol>
+    <symbol id="i-download" viewBox="0 0 24 24">
+      <path d="M12 3.5v11.2M7.5 10.8l4.5 4.4 4.5-4.4M4.3 16.4v2.2c0 1 .8 1.9 1.9 1.9h11.6c1 0 1.9-.8 1.9-1.9v-2.2" />
+    </symbol>
+    <symbol id="i-arrow" viewBox="0 0 24 24">
+      <path d="M5 12h13M13 6l6 6-6 6" />
+    </symbol>
+    <symbol id="i-lock" viewBox="0 0 24 24">
+      <rect x="4.5" y="10" width="15" height="10.5" rx="2.5" />
+      <path d="M8 10V7.8a4 4 0 0 1 8 0V10M12 14v2.6" />
+    </symbol>
+    <symbol id="i-close" viewBox="0 0 24 24">
+      <path d="M6 6l12 12M18 6L6 18" />
+    </symbol>
+    <symbol id="i-check" viewBox="0 0 24 24">
+      <path d="M5 12.5l4.5 4.5L19 6.8" />
+    </symbol>
+    <symbol id="i-shield" viewBox="0 0 24 24">
+      <path d="M12 3l7 2.6v5.6c0 4.4-2.9 7.5-7 9.8-4.1-2.3-7-5.4-7-9.8V5.6L12 3Z" />
+      <path d="M8.8 12l2.2 2.2 4.2-4.4" />
+    </symbol>
+    <symbol id="i-paste" viewBox="0 0 24 24">
+      <path d="M9 4.5H6.5A1.5 1.5 0 0 0 5 6v13.5A1.5 1.5 0 0 0 6.5 21h11a1.5 1.5 0 0 0 1.5-1.5V6a1.5 1.5 0 0 0-1.5-1.5H15" />
+      <rect x="8.7" y="2.8" width="6.6" height="3.8" rx="1.2" />
+      <path d="M9 11h6M9 15h4.5" />
+    </symbol>
+    <symbol id="i-info" viewBox="0 0 24 24">
+      <circle cx="12" cy="12" r="8.5" />
+      <path d="M12 11v5M12 8h.01" />
+    </symbol>
+    <symbol id="i-user" viewBox="0 0 24 24">
+      <circle cx="12" cy="8" r="3.55" />
+      <path d="M4.6 20c.6-3.9 3.5-6.2 7.4-6.2s6.8 2.3 7.4 6.2" />
+    </symbol>
+  </svg>
+
+  <div class="ambient ambient-a" aria-hidden="true"></div>
+  <div class="ambient ambient-b" aria-hidden="true"></div>
+
+  <header class="app-header">
+    <div class="header-inner">
+      <div class="brand">
+        <div class="brand-mark" aria-hidden="true">
+          <span class="brand-dot"></span>
+          <svg viewBox="0 0 32 32"><path d="M6.2 9.4c0-2.3 1.9-4.2 4.2-4.2h11.2c2.3 0 4.2 1.9 4.2 4.2v8.1c0 2.3-1.9 4.2-4.2 4.2h-7.1l-4.5 3.6c-.6.5-1.5 0-1.5-.7v-3.2c-1.4-.5-2.3-1.8-2.3-3.3V9.4Z"/><circle cx="12.4" cy="13.5" r="1.25"/><circle cx="16" cy="13.5" r="1.25"/><circle cx="19.6" cy="13.5" r="1.25"/></svg>
+        </div>
+        <div class="brand-copy">
+          <div class="brand-title">QQ 动态详情图生成器<span class="local-tag">LOCAL</span></div>
+          <p>把想说的话，排成一张有呼吸感的长图</p>
+        </div>
+      </div>
+      <div class="header-notes" aria-label="账号与隐私">
+        <span class="privacy-pill"><svg class="icon"><use href="#i-shield"></use></svg> 本地处理 · 不上传</span>
+        <button type="button" class="account-btn" id="accountBtn" aria-haspopup="dialog" aria-expanded="false" aria-label="账号设置" title="账号设置">
+          <svg class="icon"><use href="#i-user"></use></svg>
+          <span>账号设置</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main class="workspace">
+    <section class="editor-panel" aria-label="内容编辑区">
+      <div class="editor-head">
+        <div>
+          <span class="eyebrow">COMPOSER / 01</span>
+          <h1>编辑内容</h1>
+        </div>
+        <div class="editor-tools">
+          <button type="button" class="soft-btn" id="parseBtn">
+            <svg class="icon"><use href="#i-paste"></use></svg>
+            从文本填充
+          </button>
+          <button type="button" class="icon-btn danger" id="resetBtn" title="清空全部内容" aria-label="清空全部内容">
+            <svg class="icon"><use href="#i-trash"></use></svg>
+          </button>
+        </div>
+      </div>
+
+      <div class="form-scroll" id="formScroll">
+        <form id="editorForm" novalidate autocomplete="off">
+          <section class="form-section" aria-labelledby="sec-basic">
+            <div class="section-heading">
+              <span class="section-no">01</span>
+              <div class="section-copy">
+                <h2 id="sec-basic">身份与时间</h2>
+                <p>头像支持已合成好的完整装饰图</p>
+              </div>
+            </div>
+
+            <div class="identity-row">
+              <div class="avatar-field">
+                <div class="avatar-shell">
+                  <img id="avatarPreview" alt="头像预览" />
+                  <label class="avatar-camera" for="avatarInput" title="上传头像">
+                    <svg class="icon"><use href="#i-camera"></use></svg>
+                    <span class="sr-only">上传头像</span>
+                  </label>
+                </div>
+                <span class="avatar-caption">1:1 头像</span>
+                <input type="file" id="avatarInput" accept="image/*" hidden />
+              </div>
+
+              <div class="identity-fields">
+                <label class="field" for="nicknameInput">
+                  <span class="label-line">昵称 <span class="muted" id="nicknameCount">0 / 24</span></span>
+                  <input type="text" id="nicknameInput" data-bind="nickname" maxlength="24" placeholder="输入一个昵称" />
+                </label>
+                <label class="field" for="timeInput">
+                  <span class="label-line">显示时间</span>
+                  <span class="input-with-icon">
+                    <svg class="icon"><use href="#i-clock"></use></svg>
+                    <input type="text" id="timeInput" data-bind="time" maxlength="28" placeholder="例如：前天09:44" />
+                  </span>
+                </label>
+              </div>
+            </div>
+
+            <div class="quick-row" aria-label="快捷时间">
+              <span class="quick-label">快捷</span>
+              <button type="button" class="chip" data-time-preset="today">今天</button>
+              <button type="button" class="chip" data-time-preset="yesterday">昨天</button>
+              <button type="button" class="chip" data-time-preset="before-yesterday">前天</button>
+              <button type="button" class="chip" data-time-preset="custom">指定日期</button>
+            </div>
+
+            <div class="custom-date-row" id="customDateRow" hidden>
+              <label class="sr-only" for="customDate">选择日期</label>
+              <input type="date" id="customDate" />
+              <label class="sr-only" for="customTime">选择时间</label>
+              <input type="time" id="customTime" value="09:44" />
+              <button type="button" class="mini-primary" id="applyCustomTime">应用</button>
+            </div>
+          </section>
+
+          <section class="form-section" aria-labelledby="sec-content">
+            <div class="section-heading">
+              <span class="section-no">02</span>
+              <div class="section-copy">
+                <h2 id="sec-content">正文与配图</h2>
+                <p>长文自动换行，配图最多九张</p>
+              </div>
+            </div>
+
+            <label class="field" for="bodyInput">
+              <span class="label-line">正文 <span class="muted" id="bodyCount">0 / 5000</span></span>
+              <textarea id="bodyInput" data-bind="body" maxlength="5000" rows="6" placeholder="写下此刻想记录的事……"></textarea>
+            </label>
+
+            <div class="field image-field">
+              <div class="label-line"><span>配图</span><span class="muted" id="imageCount">0 / 9</span></div>
+              <div class="thumb-grid" id="thumbGrid" aria-label="配图列表"></div>
+              <input type="file" id="imageInput" accept="image/*" multiple hidden />
+              <p class="hint"><svg class="icon"><use href="#i-grip"></use></svg> 拖动缩略图调序，也可用左右箭头移动</p>
+            </div>
+          </section>
+
+          <section class="form-section" aria-labelledby="sec-meta">
+            <div class="section-heading">
+              <span class="section-no">03</span>
+              <div class="section-copy">
+                <h2 id="sec-meta">设备信息</h2>
+                <p>显示在动态时间下方</p>
+              </div>
+            </div>
+
+            <label class="field" for="deviceInput">
+              <span class="label-line">设备型号</span>
+              <input type="text" id="deviceInput" data-bind="device" maxlength="32" placeholder="例如：荣耀WIN (5G)" />
+            </label>
+          </section>
+
+          <section class="form-section" aria-labelledby="sec-comments">
+            <div class="section-heading with-toggle">
+              <span class="section-no">04</span>
+              <div class="section-copy">
+                <h2 id="sec-comments">评论区</h2>
+                <p>可选，一行一条：昵称：内容</p>
+              </div>
+              <button type="button" class="switch" id="commentsToggle" role="switch" aria-checked="false" aria-label="展示评论区">
+                <span></span>
+              </button>
+            </div>
+
+            <div class="comment-editor" id="commentsEditor" hidden>
+              <label class="field" for="commentsInput">
+                <span class="label-line">评论内容 <span class="muted" id="commentCount">0 条</span></span>
+                <textarea id="commentsInput" data-bind="commentsText" rows="3" maxlength="12000" placeholder="小满：这个起势拍得真舒展&#10;阿青：慢慢来，稳住重心就好"></textarea>
+              </label>
+              <p class="hint">没有冒号的行会以「好友」身份展示</p>
+            </div>
+          </section>
+
+          <section class="form-section" aria-labelledby="sec-theme">
+            <div class="section-heading">
+              <span class="section-no">05</span>
+              <div class="section-copy">
+                <h2 id="sec-theme">预览主题</h2>
+                <p>只改变详情页配色，不影响编辑界面</p>
+              </div>
+            </div>
+
+            <div class="theme-grid" role="group" aria-label="选择预览主题">
+              <button type="button" class="theme-card is-active" data-theme-value="dark">
+                <span class="theme-swatch swatch-dark"><i></i><i></i><i></i></span>
+                <span class="theme-copy"><strong>深色</strong><small>原版夜间质感</small></span>
+                <span class="theme-check"><svg class="icon"><use href="#i-check"></use></svg></span>
+              </button>
+              <button type="button" class="theme-card" data-theme-value="light">
+                <span class="theme-swatch swatch-light"><i></i><i></i><i></i></span>
+                <span class="theme-copy"><strong>浅色</strong><small>清爽日间版本</small></span>
+                <span class="theme-check"><svg class="icon"><use href="#i-check"></use></svg></span>
+              </button>
+            </div>
+          </section>
+        </form>
+      </div>
+
+      <div class="export-dock">
+        <div class="dock-options">
+          <div class="width-option">
+            <span class="dock-label">输出宽度</span>
+            <div class="segmented" id="widthSegment" role="group" aria-label="输出宽度">
+              <button type="button" data-width="720" class="is-active">720<span>px</span></button>
+              <button type="button" data-width="1080">1080<span>px</span></button>
+            </div>
+          </div>
+          <div class="watermark-option">
+            <span class="dock-label with-icon"><svg class="icon"><use href="#i-shield"></use></svg> 轻水印</span>
+            <button type="button" class="mini-switch" id="watermarkToggle" role="switch" aria-checked="true" aria-label="导出图保留轻水印"><span></span></button>
+          </div>
+        </div>
+
+        <button type="button" class="export-btn" id="exportBtn">
+          <span class="export-icon"><svg class="icon"><use href="#i-download"></use></svg></span>
+          <span class="export-copy">
+            <strong>导出 PNG 长图</strong>
+            <small id="exportMeta">720 px · 2× 高清渲染</small>
+          </span>
+          <span class="export-arrow"><svg class="icon"><use href="#i-arrow"></use></svg></span>
+        </button>
+
+        <div class="local-note">
+          <svg class="icon"><use href="#i-lock"></use></svg>
+          <span>所有内容只在浏览器本地处理，不会上传服务器</span>
+        </div>
+      </div>
+    </section>
+
+    <aside class="preview-panel" aria-label="手机样式实时预览">
+      <div class="preview-head">
+        <div>
+          <span class="eyebrow">PREVIEW / 02</span>
+          <h2>实时预览</h2>
+        </div>
+        <div class="live-pill"><span class="live-dot"></span><span id="previewMeta">深色 · 308 px</span></div>
+      </div>
+
+      <div class="preview-stage" id="previewStage">
+        <div class="phone-shell">
+          <div class="phone-bar" aria-hidden="true"><span></span></div>
+          <div class="phone-screen">
+            <article class="qq-card" id="previewCard" data-theme="dark" aria-label="动态详情预览"></article>
+          </div>
+          <div class="phone-bar bottom" aria-hidden="true"></div>
+        </div>
+      </div>
+
+      <div class="preview-foot">
+        <span><svg class="icon"><use href="#i-info"></use></svg> 导出图不含手机边框</span>
+        <span class="preview-scale-note" id="previewScaleNote">2× 高清导出</span>
+      </div>
+    </aside>
+  </main>
+
+  <div class="toast-root" id="toastRoot" role="status" aria-live="polite"></div>
+
+  <div class="modal-layer" id="parseModal" hidden>
+    <div class="modal-backdrop" data-close-modal="parseModal"></div>
+    <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="parseTitle">
+      <div class="modal-head">
+        <div class="modal-title-wrap">
+          <span class="modal-icon"><svg class="icon"><use href="#i-paste"></use></svg></span>
+          <div>
+            <h2 id="parseTitle">从 QQ 文本填充</h2>
+            <p>粘贴后自动识别昵称、时间、正文与设备</p>
+          </div>
+        </div>
+        <button type="button" class="icon-btn" data-close-modal="parseModal" aria-label="关闭">
+          <svg class="icon"><use href="#i-close"></use></svg>
+        </button>
+      </div>
+      <label class="field" for="parseInput">
+        <span class="label-line">动态文本</span>
+        <textarea id="parseInput" rows="8" placeholder="把动态文字整段粘贴到这里，例如：&#10;山间拾光&#10;二十四日，习练太极 Day 1……&#10;前天09:44&#10;荣耀WIN (5G)"></textarea>
+      </label>
+      <p class="parse-error" id="parseError" hidden></p>
+      <div class="modal-foot">
+        <span class="modal-hint"><svg class="icon"><use href="#i-lock"></use></svg> 仅在本地解析</span>
+        <div class="modal-actions">
+          <button type="button" class="ghost-btn" data-close-modal="parseModal">取消</button>
+          <button type="button" class="primary-btn" id="applyParseBtn">解析并填充</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="modal-layer" id="accountModal" hidden>
+    <div class="modal-backdrop" data-close-modal="accountModal"></div>
+    <div class="modal-card account-modal-card" role="dialog" aria-modal="true" aria-labelledby="accountTitle">
+      <div class="modal-head">
+        <div class="modal-title-wrap">
+          <span class="modal-icon"><svg class="icon"><use href="#i-user"></use></svg></span>
+          <div>
+            <h2 id="accountTitle">账号设置</h2>
+            <p>保存后会同步到当前动态，并留在本机。</p>
+          </div>
+        </div>
+        <button type="button" class="icon-btn" data-close-modal="accountModal" aria-label="关闭">
+          <svg class="icon"><use href="#i-close"></use></svg>
+        </button>
+      </div>
+
+      <div class="account-body-scroll">
+        <div class="account-grid two">
+          <label class="field" for="accountDevice">
+            <span class="label-line">设备名称</span>
+            <input type="text" id="accountDevice" maxlength="32" placeholder="例如：荣耀WIN (5G)" />
+          </label>
+          <label class="field" for="accountNickname">
+            <span class="label-line">QQ 昵称</span>
+            <input type="text" id="accountNickname" maxlength="24" placeholder="输入昵称" />
+          </label>
+        </div>
+
+        <div class="account-grid three">
+          <label class="field" for="accountQQ">
+            <span class="label-line">QQ 号 <span class="muted">仅本机</span></span>
+            <input type="text" id="accountQQ" maxlength="20" inputmode="numeric" placeholder="选填" />
+          </label>
+          <label class="field" for="accountMinLikes">
+            <span class="label-line">最少点赞人数</span>
+            <input type="number" id="accountMinLikes" min="0" max="999" step="1" />
+          </label>
+          <label class="field" for="accountMaxLikes">
+            <span class="label-line">最多点赞人数</span>
+            <input type="number" id="accountMaxLikes" min="0" max="999" step="1" />
+          </label>
+        </div>
+
+        <label class="field account-likes-names" for="accountLikesNames">
+          <span class="label-line">点赞用户名单 <span class="muted">一行一个名字</span></span>
+          <textarea id="accountLikesNames" rows="7" maxlength="4000" placeholder="晚风&#10;阿柚&#10;小满"></textarea>
+        </label>
+
+        <div class="friend-avatar-field">
+          <div class="label-line">
+            <span>好友头像 <span class="muted">可选</span></span>
+            <span class="muted" id="friendAvatarCount">0 / 20</span>
+          </div>
+          <p class="friend-avatar-help">点击好友头像上传，评论区出现同名好友时会使用这张头像。</p>
+          <div class="friend-avatar-grid" id="friendAvatarList"></div>
+          <input type="file" id="friendAvatarInput" accept="image/*" hidden />
+        </div>
+
+        <p class="account-hint"><svg class="icon"><use href="#i-info"></use></svg> 点赞人数会在设定区间内从名单随机抽取；QQ 号只保存在本机，不会出现在卡片上。</p>
+        <p class="parse-error" id="accountError" hidden></p>
+      </div>
+
+      <div class="account-modal-foot">
+        <span class="account-status" id="accountStatus"><svg class="icon"><use href="#i-check"></use></svg> 设置已载入</span>
+        <div class="modal-actions">
+          <button type="button" class="ghost-btn" id="accountReloadBtn">重新载入</button>
+          <button type="button" class="primary-btn" id="accountSaveBtn">保存设置</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="export-overlay" id="exportOverlay" hidden>
+    <div class="export-dialog" role="dialog" aria-modal="true" aria-live="polite" aria-labelledby="exportTitle">
+      <div class="export-orbit" aria-hidden="true">
+        <span></span><i></i><i></i><i></i>
+      </div>
+      <h2 id="exportTitle">正在生成高清长图</h2>
+      <p id="exportStep">准备画布与字体…</p>
+      <div class="progress-track"><div class="progress-bar" id="exportProgressBar"></div></div>
+      <div class="progress-meta"><span>分段渲染，自动拼接</span><strong id="exportPercent">0%</strong></div>
+    </div>
+  </div>
+
+  <div class="export-stage" id="exportStage" aria-hidden="true"></div>
+
+  <script src="html2canvas.min.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
